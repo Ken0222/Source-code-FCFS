@@ -1,0 +1,89 @@
+#include <iostream>
+#include <iomanip>
+using namespace std;
+
+struct Process {
+    char pid;          // Process ID (A, B, C...)
+    int arrivalTime;   // Arrival Time
+    int burstTime;     // Burst Time
+    int waitingTime;   // Waiting Time
+    int turnaroundTime;// Turnaround Time
+};
+
+// Sort processes by Arrival Time (FCFS rule)
+void sortByArrival(Process p[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (p[j].arrivalTime > p[j + 1].arrivalTime) {
+                swap(p[j], p[j + 1]);
+            }
+        }
+    }
+}
+
+int main() {
+    int n;
+    cout << "Enter the number of processes: ";
+    cin >> n;
+
+    Process p[n];
+
+    // Input arrival & burst times, PID auto-assigned alphabetically
+    cout << "\nEnter Process Arrival Time and Burst Time for each process:\n";
+    for (int i = 0; i < n; i++) {
+        p[i].pid = 'A' + i; // Auto-assign process ID as A, B, C...
+        cout << "Process " << p[i].pid << ": Arrival Time = ";
+        cin >> p[i].arrivalTime;
+        cout << ", Burst Time = ";
+        cin >> p[i].burstTime;
+    }
+
+    // Sort processes by arrival time
+    sortByArrival(p, n);
+
+    int completionTime[n];
+    float totalWT = 0, totalTAT = 0;
+
+    // First process
+    completionTime[0] = p[0].arrivalTime + p[0].burstTime;
+    p[0].waitingTime = 0;
+    p[0].turnaroundTime = p[0].burstTime;
+
+    // Remaining processes
+    for (int i = 1; i < n; i++) {
+        if (completionTime[i - 1] < p[i].arrivalTime) {
+            completionTime[i] = p[i].arrivalTime + p[i].burstTime;
+        } else {
+            completionTime[i] = completionTime[i - 1] + p[i].burstTime;
+        }
+        p[i].waitingTime = completionTime[i - 1] - p[i].arrivalTime;
+        if (p[i].waitingTime < 0) p[i].waitingTime = 0;
+        p[i].turnaroundTime = p[i].waitingTime + p[i].burstTime;
+    }
+
+    // Print Process Table
+    cout << "\nProcess Table:\n";
+    cout << "----------------------------------------------------\n";
+    cout << left << setw(12) << "Process ID"
+         << setw(12) << "Arrival Time"
+         << setw(12) << "Burst Time"
+         << setw(12) << "Waiting Time"
+         << setw(12) << "Turnaround Time" << endl;
+    cout << "----------------------------------------------------\n";
+
+    for (int i = 0; i < n; i++) {
+        cout << left << setw(12) << p[i].pid
+             << setw(12) << p[i].arrivalTime
+             << setw(12) << p[i].burstTime
+             << setw(12) << p[i].waitingTime
+             << setw(12) << p[i].turnaroundTime << endl;
+
+        totalWT += p[i].waitingTime;
+        totalTAT += p[i].turnaroundTime;
+    }
+
+    cout << "\nAverage Waiting Time: " << fixed << setprecision(2) << (totalWT / n);
+    cout << "\nAverage Turnaround Time: " << fixed << setprecision(2) << (totalTAT / n) << endl;
+
+    return 0;
+}
